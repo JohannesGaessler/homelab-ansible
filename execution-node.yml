@@ -1,0 +1,93 @@
+- name: Configure execution node
+  hosts: homelab
+  become: true
+  tasks:
+    # --- DNS ---
+    - name: Ensure /etc/systemd/resolved.conf.d directory exists
+      ansible.builtin.file:
+        path: /etc/systemd/resolved.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Configure fritz.box search domain in systemd-resolved
+      ansible.builtin.copy:
+        dest: /etc/systemd/resolved.conf.d/search-domain.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Resolve]
+          Domains=fritz.box
+      notify: Restart systemd-resolved
+
+    # --- Packages ---
+    - name: Upgrade all packages
+      ansible.builtin.apt:
+        upgrade: dist
+        update_cache: true
+
+    - name: Install required packages
+      ansible.builtin.apt:
+        name: "{{ homelab_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    # --- Users ---
+    - name: Ensure primary groups exist with matching GIDs
+      ansible.builtin.group:
+        name: "{{ item.name }}"
+        gid: "{{ item.uid }}"
+        state: present
+      loop: "{{ homelab_users }}"
+
+    - name: Ensure users exist with matching UIDs and groups
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        uid: "{{ item.uid }}"
+        group: "{{ item.name }}"
+        groups: "{{ item.groups | default(omit) }}"
+        append: true
+        shell: "{{ '/sbin/nologin' if not (item.active | default(true)) else (item.shell | default('/bin/bash')) }}"
+        create_home: false
+        state: present
+      loop: "{{ homelab_users }}"
+
+    # --- Storage ---
+    - name: Ensure /local base directory exists
+      ansible.builtin.file:
+        path: /local
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Ensure /local/<user> directory exists for each user
+      ansible.builtin.file:
+        path: "/local/{{ item.name }}"
+        state: directory
+        owner: "{{ item.name }}"
+        group: "{{ item.name }}"
+        mode: "0700"
+      loop: "{{ homelab_users }}"
+
+    - name: Mount shared /home via NFSv4
+      ansible.posix.mount:
+        path: /home
+        src: 192.168.178.161:/home
+        fstype: nfs4
+        opts: _netdev,nofail,x-systemd.automount
+        state: mounted
+      notify: Reload systemd mounts
+
+  handlers:
+    - name: Restart systemd-resolved
+      ansible.builtin.systemd:
+        name: systemd-resolved
+        state: restarted
+
+    - name: Reload systemd mounts
+      ansible.builtin.systemd:
+        daemon_reload: true
