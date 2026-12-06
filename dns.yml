@@ -1,0 +1,28 @@
+- name: Configure DNS search domain for local hostname resolution
+  hosts: homelab
+  become: true
+  tasks:
+    - name: Ensure /etc/systemd/resolved.conf.d directory exists
+      ansible.builtin.file:
+        path: /etc/systemd/resolved.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Configure fritz.box search domain in systemd-resolved
+      ansible.builtin.copy:
+        dest: /etc/systemd/resolved.conf.d/search-domain.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Resolve]
+          Domains=fritz.box
+      notify: Restart systemd-resolved
+
+  handlers:
+    - name: Restart systemd-resolved
+      ansible.builtin.systemd:
+        name: systemd-resolved
+        state: restarted
