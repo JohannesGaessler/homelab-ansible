@@ -97,14 +97,39 @@
         mode: "0700"
       loop: "{{ homelab_users }}"
 
-    - name: Mount shared /home via NFSv4
-      ansible.posix.mount:
-        path: /home
-        src: 192.168.178.161:/home
-        fstype: nfs4
-        opts: _netdev,nofail,x-systemd.automount
-        state: mounted
-      notify: Reload systemd mounts
+    - name: Ensure /etc/auto.master.d directory exists
+      ansible.builtin.file:
+        path: /etc/auto.master.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Configure autofs master map for /home
+      ansible.builtin.copy:
+        dest: /etc/auto.master.d/home.autofs
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          /home /etc/auto.home --timeout=300
+      notify: Restart autofs
+
+    - name: Configure autofs map for NFSv4 /home directories
+      ansible.builtin.copy:
+        dest: /etc/auto.home
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          * -fstype=nfs4,rw,nosuid,nodev 192.168.178.161:/home/&
+      notify: Restart autofs
+
+    - name: Ensure autofs service is enabled and running
+      ansible.builtin.systemd:
+        name: autofs
+        enabled: true
+        state: started
 
   handlers:
     - name: Restart systemd-resolved
@@ -112,6 +137,7 @@
         name: systemd-resolved
         state: restarted
 
-    - name: Reload systemd mounts
+    - name: Restart autofs
       ansible.builtin.systemd:
-        daemon_reload: true
+        name: autofs
+        state: restarted
