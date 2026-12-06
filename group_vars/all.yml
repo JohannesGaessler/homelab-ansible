@@ -47,3 +47,5 @@ homelab_packages:
   - nfs-common
   - nvtop
   - zsh
+  - zsh-autosuggestions
+  - zsh-syntax-highlighting
