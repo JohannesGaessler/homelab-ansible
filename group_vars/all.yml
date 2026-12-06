@@ -46,6 +46,9 @@ homelab_packages:
   - eza
   - nfs-common
   - nvtop
+  - rocm
+  - rocminfo
+  - rocm-smi
   - zsh
   - zsh-autosuggestions
   - zsh-syntax-highlighting

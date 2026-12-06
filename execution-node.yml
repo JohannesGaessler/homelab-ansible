@@ -46,11 +46,6 @@
         state: present
 
     # --- Packages ---
-    - name: Upgrade all packages
-      ansible.builtin.apt:
-        upgrade: dist
-        update_cache: true
-
     - name: Install required packages
       ansible.builtin.apt:
         name: "{{ homelab_packages }}"
@@ -77,6 +72,12 @@
         create_home: false
         state: present
       loop: "{{ homelab_users }}"
+
+    - name: Add condor user to render and video groups
+      ansible.builtin.user:
+        name: condor
+        groups: render,video
+        append: true
 
     # --- Storage ---
     - name: Ensure /local base directory exists
