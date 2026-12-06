@@ -1,0 +1,108 @@
+
+PLAY [Synchronize users across homelab] ****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [johannes-b450gpcac]
+ok: [johannes-x10sra]
+ok: [johannes-romed82t-00]
+
+TASK [Ensure users exist with matching UIDs and groups] ************************
+changed: [johannes-b450gpcac] => (item={'name': 'slaren', 'uid': 1001, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com']})
+ok: [johannes-romed82t-00] => (item={'name': 'slaren', 'uid': 1001, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com']})
+changed: [johannes-x10sra] => (item={'name': 'slaren', 'uid': 1001, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com']})
+changed: [johannes-b450gpcac] => (item={'name': 'cisc', 'uid': 1002, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf']})
+ok: [johannes-romed82t-00] => (item={'name': 'cisc', 'uid': 1002, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf']})
+ok: [johannes-b450gpcac] => (item={'name': 'ilintar', 'uid': 1003, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA']})
+changed: [johannes-x10sra] => (item={'name': 'cisc', 'uid': 1002, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf']})
+ok: [johannes-romed82t-00] => (item={'name': 'ilintar', 'uid': 1003, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA']})
+ok: [johannes-b450gpcac] => (item={'name': 'amang', 'uid': 1004, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00']})
+ok: [johannes-romed82t-00] => (item={'name': 'amang', 'uid': 1004, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00']})
+ok: [johannes-b450gpcac] => (item={'name': 'phm', 'uid': 1005, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge']})
+ok: [johannes-x10sra] => (item={'name': 'ilintar', 'uid': 1003, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA']})
+ok: [johannes-b450gpcac] => (item={'name': 'thelittlefireman', 'uid': 1006, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman']})
+ok: [johannes-romed82t-00] => (item={'name': 'phm', 'uid': 1005, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge']})
+ok: [johannes-x10sra] => (item={'name': 'amang', 'uid': 1004, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00']})
+ok: [johannes-romed82t-00] => (item={'name': 'thelittlefireman', 'uid': 1006, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman']})
+ok: [johannes-x10sra] => (item={'name': 'phm', 'uid': 1005, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge']})
+ok: [johannes-x10sra] => (item={'name': 'thelittlefireman', 'uid': 1006, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman']})
+
+TASK [Ensure SSH authorized keys are synchronized] *****************************
+--- before: /home/slaren/.ssh/authorized_keys
++++ after: /home/slaren/.ssh/authorized_keys
+@@ -0,0 +1 @@
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com
+
+changed: [johannes-b450gpcac] => (item={'name': 'slaren', 'uid': 1001, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com']})
+ok: [johannes-romed82t-00] => (item={'name': 'slaren', 'uid': 1001, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com']})
+--- before: /home/slaren/.ssh/authorized_keys
++++ after: /home/slaren/.ssh/authorized_keys
+@@ -0,0 +1 @@
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com
+
+changed: [johannes-x10sra] => (item={'name': 'slaren', 'uid': 1001, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com']})
+--- before: /home/cisc/.ssh/authorized_keys
++++ after: /home/cisc/.ssh/authorized_keys
+@@ -0,0 +1 @@
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf 
+
+changed: [johannes-b450gpcac] => (item={'name': 'cisc', 'uid': 1002, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf']})
+ok: [johannes-romed82t-00] => (item={'name': 'cisc', 'uid': 1002, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf']})
+--- before: /home/ilintar/.ssh/authorized_keys
++++ after: /home/ilintar/.ssh/authorized_keys
+@@ -1,2 +1 @@
+ ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA
+-
+
+changed: [johannes-b450gpcac] => (item={'name': 'ilintar', 'uid': 1003, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA']})
+--- before: /home/cisc/.ssh/authorized_keys
++++ after: /home/cisc/.ssh/authorized_keys
+@@ -0,0 +1 @@
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf 
+
+changed: [johannes-x10sra] => (item={'name': 'cisc', 'uid': 1002, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf']})
+ok: [johannes-romed82t-00] => (item={'name': 'ilintar', 'uid': 1003, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA']})
+--- before: /home/amang/.ssh/authorized_keys
++++ after: /home/amang/.ssh/authorized_keys
+@@ -1 +1,5 @@
+ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00
+
+changed: [johannes-b450gpcac] => (item={'name': 'amang', 'uid': 1004, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00']})
+--- before: /home/phm/.ssh/authorized_keys
++++ after: /home/phm/.ssh/authorized_keys
+@@ -0,0 +1 @@
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge
+
+changed: [johannes-b450gpcac] => (item={'name': 'phm', 'uid': 1005, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge']})
+ok: [johannes-romed82t-00] => (item={'name': 'amang', 'uid': 1004, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00']})
+--- before: /home/ilintar/.ssh/authorized_keys
++++ after: /home/ilintar/.ssh/authorized_keys
+@@ -1,2 +1 @@
+ ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA
+-
+
+changed: [johannes-x10sra] => (item={'name': 'ilintar', 'uid': 1003, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA']})
+ok: [johannes-b450gpcac] => (item={'name': 'thelittlefireman', 'uid': 1006, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman']})
+ok: [johannes-romed82t-00] => (item={'name': 'phm', 'uid': 1005, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge']})
+--- before: /home/amang/.ssh/authorized_keys
++++ after: /home/amang/.ssh/authorized_keys
+@@ -1,3 +1,5 @@
+ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name
+ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast
+ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07
++ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan
+
+changed: [johannes-x10sra] => (item={'name': 'amang', 'uid': 1004, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00']})
+ok: [johannes-romed82t-00] => (item={'name': 'thelittlefireman', 'uid': 1006, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman']})
+ok: [johannes-x10sra] => (item={'name': 'phm', 'uid': 1005, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge']})
+ok: [johannes-x10sra] => (item={'name': 'thelittlefireman', 'uid': 1006, 'shell': '/bin/bash', 'groups': 'users', 'ssh_keys': ['ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman']})
+
+PLAY RECAP *********************************************************************
+johannes-b450gpcac         : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+johannes-romed82t-00       : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+johannes-x10sra            : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

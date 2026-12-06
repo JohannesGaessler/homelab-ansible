@@ -1,0 +1,23 @@
+
+PLAY [Manage packages] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+[ERROR]: Task failed: Action failed: The following modules failed to execute: ansible.legacy.setup.
+
+Task failed: Action failed.
+
+<<< caused by >>>
+
+The following modules failed to execute: ansible.legacy.setup.
+
++--[ Sub-Event 1 of 1 ]---
+| 
+| Module result deserialization failed: No start of json char found See stdout/stderr for the returned output.
+| 
++--[ End Sub-Event ]---
+
+fatal: [johannes-rogflowz13-ubuntu.fritz.box]: FAILED! => {"ansible_facts": {}, "changed": false, "failed_modules": {"ansible.legacy.setup": {"ansible_facts": {"discovered_interpreter_python": "/usr/bin/python3.14"}, "exception": "(traceback unavailable)", "failed": true, "module_stderr": "sudo: interactive authentication is required\n", "module_stdout": "", "msg": "Module result deserialization failed: No start of json char found", "rc": 1}}, "msg": "The following modules failed to execute: ansible.legacy.setup."}
+
+PLAY RECAP *********************************************************************
+johannes-rogflowz13-ubuntu.fritz.box : ok=0    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+

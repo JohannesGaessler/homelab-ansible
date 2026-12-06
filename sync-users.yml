@@ -1,0 +1,29 @@
+- name: Synchronize users across homelab
+  hosts: homelab
+  become: true
+  tasks:
+    - name: Ensure primary groups exist with matching GIDs
+      ansible.builtin.group:
+        name: "{{ item.name }}"
+        gid: "{{ item.uid }}"
+        state: present
+      loop: "{{ homelab_users }}"
+    - name: Ensure users exist with matching UIDs and groups
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        uid: "{{ item.uid }}"
+        group: "{{ item.name }}"
+        groups: "{{ item.groups | default(omit) }}"
+        append: true
+        shell: "{{ '/sbin/nologin' if not (item.active | default(true)) else (item.shell | default('/bin/bash')) }}"
+        create_home: false
+        state: present
+      loop: "{{ homelab_users }}"
+#    - name: Ensure SSH authorized keys are synchronized
+#      ansible.posix.authorized_key:
+#        user: "{{ item.name }}"
+#        key: "{{ item.ssh_keys | join('\n') }}"
+#        state: present
+#        exclusive: true   # Removes any old/unlisted SSH keys for this user
+#      loop: "{{ homelab_users }}"
+
