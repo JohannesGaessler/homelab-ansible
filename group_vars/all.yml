@@ -42,6 +42,7 @@ homelab_users:
     ssh_keys:
       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman"
 homelab_packages:
+  - condor
   - eza
   - nfs-common
   - nvtop

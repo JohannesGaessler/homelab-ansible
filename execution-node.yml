@@ -22,6 +22,29 @@
           Domains=fritz.box
       notify: Restart systemd-resolved
 
+    # --- HTCondor repository ---
+    - name: Ensure /etc/apt/keyrings directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Download HTCondor 26.0 GPG key
+      ansible.builtin.get_url:
+        url: https://htcss-downloads.chtc.wisc.edu/repo/keys/HTCondor-26.0-Key
+        dest: /etc/apt/keyrings/htcondor.asc
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Add HTCondor 26.0 apt repository
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/etc/apt/keyrings/htcondor.asc] https://htcss-downloads.chtc.wisc.edu/repo/ubuntu/26.0 resolute main"
+        filename: htcondor
+        state: present
+
     # --- Packages ---
     - name: Upgrade all packages
       ansible.builtin.apt:
