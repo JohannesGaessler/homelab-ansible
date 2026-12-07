@@ -45,6 +45,7 @@ homelab_packages:
   - autofs
   - condor
   - eza
+  - neovim
   - nfs-common
   - nvtop
   - rocm
