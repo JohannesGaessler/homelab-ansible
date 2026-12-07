@@ -1,0 +1,78 @@
+# Homelab Execution & Submission Node Setup
+
+Ansible playbook to configure a fresh Ubuntu 26.04 (Resolute) node as an HTCondor execution + submission node with NFSv4 `/home` (via `autofs`), local scratch directories (`/local/<user>`), GPU support, and hardened SSH.
+
+## 1. Fresh Node Bootstrap (on the target machine)
+
+Run these steps on the freshly installed machine before running Ansible:
+
+1. **Install OpenSSH server** (if not already installed during OS setup):
+   ```bash
+   sudo apt update
+   sudo apt install -y openssh-server
+   ```
+
+2. **Create the `localadmin` user** with a local home directory under `/localhome/localadmin` (important because `/home` is managed by `autofs` over NFS):
+   ```bash
+   sudo useradd -m -d /localhome/localadmin -s /bin/bash -G sudo localadmin
+   ```
+   *(Create `/localhome` first with `sudo mkdir -p /localhome` if it does not exist yet, and run `sudo passwd localadmin` if `localadmin` will use a `sudo` password.)*
+
+3. **(Optional) Enable passwordless `sudo` for `localadmin`** so Ansible doesn't require `--ask-become-pass`:
+   ```bash
+   echo 'localadmin ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/localadmin
+   sudo chmod 0440 /etc/sudoers.d/localadmin
+   ```
+
+4. **Add your SSH public key to `localadmin`** (required before the playbook disables SSH password authentication):
+   From your control machine:
+   ```bash
+   ssh-copy-id localadmin@<target-host>
+   ```
+   Verify key-based login works:
+   ```bash
+   ssh localadmin@<target-host>
+   ```
+
+## 2. Control Machine Prerequisites
+
+On the machine running Ansible:
+
+1. **Install Ansible**:
+   ```bash
+   sudo apt install -y ansible
+   ```
+2. **Add the target host** to `inventory.ini` under `[homelab]`.
+3. **Verify connectivity**:
+   ```bash
+   cd ~/ansible
+   ansible homelab -m ping
+   ```
+
+## 3. Run the Playbook
+
+```bash
+cd ~/ansible
+ansible-playbook execution-node.yml
+```
+*(If `localadmin` does not have passwordless `sudo`, add `-K` / `--ask-become-pass`.)*
+
+> **Note:** After the playbook runs, SSH password authentication is disabled via `/etc/ssh/sshd_config.d/10-disable-password-auth.conf`.
+
+## 4. HTCondor Pool Configuration & Token
+
+1. **Deploy `files/10-roles.conf`** to `/etc/condor/config.d/10-roles.conf` on the target node (`root:root`, `0644`).
+2. **Create an IDTOKEN** on the Central Manager (`johannes-a2sdi`):
+   ```bash
+   sudo condor_token_create -identity condor@fritz.box -file /tmp/homelab.token
+   ```
+3. **Install the token on the target node** (must be owned by `root:root` with `0600` permissions) and restart HTCondor:
+   ```bash
+   sudo install -o root -g root -m 0600 /tmp/homelab.token /etc/condor/tokens.d/homelab.token
+   sudo systemctl restart condor
+   ```
+4. **Verify** the node joined the pool:
+   ```bash
+   condor_status
+   condor_q
+   ```

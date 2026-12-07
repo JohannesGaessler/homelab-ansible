@@ -131,6 +131,22 @@
         enabled: true
         state: started
 
+    # --- HTCondor configuration ---
+    - name: Deploy HTCondor execution and submission configuration
+      ansible.builtin.copy:
+        src: files/10-roles.conf
+        dest: /etc/condor/config.d/10-roles.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart condor
+
+    - name: Ensure condor service is enabled and running
+      ansible.builtin.systemd:
+        name: condor
+        enabled: true
+        state: started
+
     # --- SSH ---
     - name: Ensure /etc/ssh/sshd_config.d directory exists
       ansible.builtin.file:
@@ -160,6 +176,11 @@
     - name: Restart autofs
       ansible.builtin.systemd:
         name: autofs
+        state: restarted
+
+    - name: Restart condor
+      ansible.builtin.systemd:
+        name: condor
         state: restarted
 
     - name: Restart ssh
