@@ -131,6 +131,26 @@
         enabled: true
         state: started
 
+    # --- SSH ---
+    - name: Ensure /etc/ssh/sshd_config.d directory exists
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Disable SSH password authentication
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-disable-password-auth.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+      notify: Restart ssh
+
   handlers:
     - name: Restart systemd-resolved
       ansible.builtin.systemd:
@@ -140,4 +160,9 @@
     - name: Restart autofs
       ansible.builtin.systemd:
         name: autofs
+        state: restarted
+
+    - name: Restart ssh
+      ansible.builtin.systemd:
+        name: ssh
         state: restarted
