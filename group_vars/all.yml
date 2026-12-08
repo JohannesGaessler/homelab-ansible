@@ -53,6 +53,7 @@ homelab_packages:
   - rocm
   - rocminfo
   - rocm-smi
+  - ubuntu-drivers-common
   - zsh
   - zsh-autosuggestions
   - zsh-syntax-highlighting

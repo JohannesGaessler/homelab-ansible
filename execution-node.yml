@@ -53,6 +53,35 @@
         update_cache: true
         cache_valid_time: 3600
 
+    # --- NVIDIA GPU drivers (auto-detected per host) ---
+    - name: Detect recommended NVIDIA GPGPU driver
+      ansible.builtin.command:
+        cmd: ubuntu-drivers list --gpgpu --recommended
+      register: nvidia_recommended_driver
+      changed_when: false
+
+    - name: Gather installed package facts
+      ansible.builtin.package_facts:
+        manager: apt
+      when: nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | list | length > 0
+
+    - name: Install recommended NVIDIA GPGPU driver
+      ansible.builtin.command:
+        cmd: ubuntu-drivers install --gpgpu
+      vars:
+        nvidia_driver_pkg: "{{ (nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | first).split(',')[0].split()[0] }}"
+      when:
+        - nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | list | length > 0
+        - nvidia_driver_pkg not in ansible_facts.packages
+
+    - name: Install corresponding nvidia-utils package
+      ansible.builtin.apt:
+        name: "{{ nvidia_driver_pkg | regex_replace('^nvidia-driver-', 'nvidia-utils-') | regex_replace('-open$', '') }}"
+        state: present
+      vars:
+        nvidia_driver_pkg: "{{ (nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | first).split(',')[0].split()[0] }}"
+      when: nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | list | length > 0
+
     # --- CUDA ---
     - name: Remove legacy /etc/profile.d/cuda.sh
       ansible.builtin.file:
