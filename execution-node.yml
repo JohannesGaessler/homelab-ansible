@@ -53,6 +53,24 @@
         update_cache: true
         cache_valid_time: 3600
 
+    # --- CUDA ---
+    - name: Remove legacy /etc/profile.d/cuda.sh
+      ansible.builtin.file:
+        path: /etc/profile.d/cuda.sh
+        state: absent
+
+    - name: Set CUDA_HOME in /etc/environment
+      ansible.builtin.lineinfile:
+        path: /etc/environment
+        regexp: "^CUDA_HOME="
+        line: 'CUDA_HOME="/usr/local/cuda"'
+
+    - name: Add /usr/local/cuda/bin to PATH in /etc/environment
+      ansible.builtin.replace:
+        path: /etc/environment
+        regexp: '^(PATH="(?!.*/usr/local/cuda/bin\b)[^"]*)"$'
+        replace: '\1:/usr/local/cuda/bin"'
+
     # --- Users ---
     - name: Ensure primary groups exist with matching GIDs
       ansible.builtin.group:
