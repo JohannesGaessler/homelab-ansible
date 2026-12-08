@@ -45,6 +45,7 @@ homelab_packages:
   - autofs
   - condor
   - cuda-toolkit-13-1
+  - docker.io
   - eza
   - fd-find
   - neovim
