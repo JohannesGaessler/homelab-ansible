@@ -46,6 +46,7 @@ homelab_packages:
   - condor
   - cuda-toolkit-13-1
   - eza
+  - fd-find
   - neovim
   - nfs-common
   - nvtop
