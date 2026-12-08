@@ -44,6 +44,7 @@ homelab_users:
 homelab_packages:
   - autofs
   - condor
+  - cuda-toolkit-13-1
   - eza
   - neovim
   - nfs-common
