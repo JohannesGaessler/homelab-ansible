@@ -185,6 +185,14 @@
         mode: "0700"
       loop: "{{ homelab_users }}"
 
+    - name: Ensure /local/shared directory exists for all users
+      ansible.builtin.file:
+        path: /local/shared
+        state: directory
+        owner: root
+        group: root
+        mode: "1777"
+
     - name: Ensure /etc/auto.master.d directory exists
       ansible.builtin.file:
         path: /etc/auto.master.d
