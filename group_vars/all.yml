@@ -43,6 +43,7 @@ homelab_users:
       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman"
 homelab_packages:
   - autofs
+  - cmake
   - condor
   - cuda-toolkit-13-1
   - docker.io
