@@ -2,6 +2,11 @@
   hosts: homelab
   become: true
   tasks:
+    # --- Timezone ---
+    - name: Set system timezone to Europe/Berlin
+      community.general.timezone:
+        name: Europe/Berlin
+
     # --- DNS ---
     - name: Ensure /etc/systemd/resolved.conf.d directory exists
       ansible.builtin.file:
