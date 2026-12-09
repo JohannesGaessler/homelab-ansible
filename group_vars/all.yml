@@ -3,28 +3,44 @@ homelab_users:
     uid: 1002
     shell: /bin/bash
     groups: users,render,video
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAn4T5ywLWGzhhoh76qjX5p+jf0zQI2cM6E48BkyYae ddevesa@gmail.com"
     active: false
   - name: cisc
     uid: 1003
     shell: /bin/bash
     groups: users,render,video
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHMCkf1wpXNC9HuxFIFU/5Cpbx73sWF1ylGjRCo9akOf"
   - name: ilintar
     uid: 1004
     shell: /bin/bash
     groups: users,render,video
+    ssh_keys:
+      - "ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAqbuW15Z/8Uv2sL8t/n96pT1g7dkwkNxrZM9w+zbuSH3xofnb/qi8ZhqIXgDSnrW3tmjVDjV5DxAyITGhKhYKpW98xyyvqKJxm5e8STZplYhfKJpzZzViGz5ITFgeLDyPRfbo8kzy7IU/GfAVgeyUg99s3w2wt+P5cwx8SN7zBlNTOKLQOqIjkO1RiUk28q9PL+hp1Y8fzDuDRIWlQIXnbm6To591U5FmocUkV2U+e4dI13625X4qq3adF244z13iQk7bklCKQsQZUCo/I2qCSAI8gbSaCsk0QY4/cK+BaVYvvrFVsS4Qk2yEoev/yMXG/WiqvnyBSCq7DfcoleD6MQ== Piotr_JASKINIA"
   - name: amang
     uid: 1005
     shell: /bin/bash
     groups: users,render,video
+    ssh_keys: 
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPStdQQVJTiitmcmtrPSxFFImCpSivFbIjnZKUYZesXY amang@Beast"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbGQYiRXyUq7uEuN3y03EVJ6FAgSmBTRDg1YX1AF2Qs amangupta@Mac.domain.name"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBKGm/IihMa4OMOHwvp0Ry9v4dpnmeMt+oV3GhxjHI8X aman@gx10-8a07"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOQla1Ggw79SThB+bJDPyU/drsFjXBae9xw7OZiGTsA aman@titan"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVXlJK2xkn1U7I29xsgbqA2sY2awBNvmH685rq7Xge4 amang@johannes-romed82t-00"
   - name: phm
     uid: 1006
     shell: /bin/bash
     groups: users,render,video
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuSUsfjJQ5PhVs8Xv0j7TY5aemq37CMCblZBjKuAdQ6 phm@edge"
     active: false
   - name: thelittlefireman
     uid: 1007
     shell: /bin/bash
     groups: users,render,video
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH/nYP7KOYGES27lBTyMBByCGl5UbEnXA6THog/9AHV6 thelittlefireman"
 homelab_packages:
   - autofs
   - condor
@@ -38,6 +54,7 @@ homelab_packages:
   - rocm
   - rocminfo
   - rocm-smi
+  - tealdeer
   - ubuntu-drivers-common
   - zsh
   - zsh-autosuggestions
