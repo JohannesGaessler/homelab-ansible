@@ -50,6 +50,7 @@ homelab_packages:
   - docker.io
   - eza
   - fd-find
+  - gh
   - neovim
   - nfs-common
   - nvtop
