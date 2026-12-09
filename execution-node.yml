@@ -87,6 +87,16 @@
         nvidia_driver_pkg: "{{ (nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | first).split(',')[0].split()[0] }}"
       when: nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | list | length > 0
 
+    - name: Allow non-admin users to access NVIDIA GPU performance counters
+      ansible.builtin.copy:
+        dest: /etc/modprobe.d/nvidia-profiling.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          options nvidia NVreg_RestrictProfilingToAdminUsers=0
+      notify: Update initramfs
+
     # --- CUDA ---
     - name: Remove legacy /etc/profile.d/cuda.sh
       ansible.builtin.file:
@@ -293,3 +303,7 @@
       ansible.builtin.systemd:
         name: docker
         state: restarted
+
+    - name: Update initramfs
+      ansible.builtin.command:
+        cmd: update-initramfs -u
