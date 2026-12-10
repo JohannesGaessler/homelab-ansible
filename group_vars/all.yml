@@ -53,6 +53,7 @@ homelab_packages:
   - gh
   - neovim
   - nfs-common
+  - ninja-build
   - nvtop
   - rocm
   - rocminfo
