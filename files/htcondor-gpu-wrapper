@@ -11,9 +11,11 @@ if [ -n "${_CONDOR_AssignedGPUs:-}" ] && [ -n "${_CONDOR_MACHINE_AD:-}" ] && [ -
     for gpu_id in "${assigned_list[@]}"; do
         gpu_id="${gpu_id#"${gpu_id%%[![:space:]]*}"}"
         gpu_id="${gpu_id%"${gpu_id##*[![:space:]]}"}"
-        if [[ "$gpu_id" =~ ^GPU[0-9]+$ ]]; then
+        ad_key="GPUs_${gpu_id//-/_}"
+        gpu_ad=$(grep -E "^${ad_key}[[:space:]]*=" "${_CONDOR_MACHINE_AD}" | head -n 1 || true)
+        if [[ "$gpu_ad" == *"Rocm"* || "$gpu_ad" == *"AmdDriverVersion"* ]]; then
             has_rocm=true
-            pci_bdf=$(sed -n "s/.*GPUs_${gpu_id}[[:space:]]*=.*DevicePciBusId[[:space:]]*=[[:space:]]*\"\([^\"]*\)\".*/\1/p" "${_CONDOR_MACHINE_AD}" | head -n 1)
+            pci_bdf=$(sed -n "s/.*DevicePciBusId[[:space:]]*=[[:space:]]*\"\([^\"]*\)\".*/\1/p" <<< "$gpu_ad" | head -n 1)
             if [[ "$pci_bdf" =~ ^[0-9a-fA-F]+:([0-9a-fA-F]{2}):([0-9a-fA-F]{2})\.([0-9a-fA-F]+)$ ]]; then
                 bus=$((16#${BASH_REMATCH[1]}))
                 dev=$((16#${BASH_REMATCH[2]}))
