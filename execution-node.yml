@@ -269,6 +269,36 @@
         group: root
         mode: "0755"
 
+    - name: Deploy HTCondor NVIDIA clock helper and starter hook
+      ansible.builtin.copy:
+        src: "files/{{ item }}"
+        dest: "/usr/local/libexec/{{ item }}"
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - htcondor-nvidia-clock
+        - htcondor-nvidia-clock-hook
+
+    - name: Symlink HTCondor NVIDIA clock prepare and exit hook entrypoints
+      ansible.builtin.file:
+        src: /usr/local/libexec/htcondor-nvidia-clock-hook
+        dest: "/usr/local/libexec/{{ item }}"
+        state: link
+      loop:
+        - htcondor-nvidia-clock-prepare
+        - htcondor-nvidia-clock-exit
+
+    - name: Allow HTCondor hooks/users to run htcondor-nvidia-clock via sudo
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/htcondor-nvidia-clock
+        owner: root
+        group: root
+        mode: "0440"
+        content: |
+          ALL ALL=(root) NOPASSWD: /usr/local/libexec/htcondor-nvidia-clock *
+        validate: /usr/sbin/visudo -cf %s
+
     - name: Deploy HTCondor execution and submission configuration
       ansible.builtin.copy:
         src: files/10-roles.conf

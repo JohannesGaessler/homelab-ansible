@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Root-only helper invoked via sudo by htcondor-nvidia-clock-hook to lock/reset
+# NVIDIA GPU and memory clocks for a specific GPU UUID or PCI BDF.
+
+usage() {
+    echo "Usage: $0 lock <gpu-id> <gpu-clocks|-> <mem-clocks|->" >&2
+    echo "       $0 reset <gpu-id>" >&2
+    exit 2
+}
+
+[ $# -ge 2 ] || usage
+action="$1"
+gpu_id="$2"
+
+if [[ ! "$gpu_id" =~ ^(GPU-[0-9a-fA-F-]+|[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-9a-fA-F])$ ]]; then
+    echo "Invalid GPU identifier: $gpu_id" >&2
+    exit 2
+fi
+
+case "$action" in
+    lock)
+        [ $# -eq 4 ] || usage
+        gpu_clocks="$3"
+        mem_clocks="$4"
+        if [ "$gpu_clocks" != "-" ] && [[ ! "$gpu_clocks" =~ ^[0-9]+(,[0-9]+)?$ ]]; then
+            echo "Invalid GPU clocks: $gpu_clocks" >&2
+            exit 2
+        fi
+        if [ "$mem_clocks" != "-" ] && [[ ! "$mem_clocks" =~ ^[0-9]+(,[0-9]+)?$ ]]; then
+            echo "Invalid memory clocks: $mem_clocks" >&2
+            exit 2
+        fi
+        nvidia-smi -i "$gpu_id" -pm 1 >/dev/null
+        if [ "$gpu_clocks" != "-" ]; then
+            nvidia-smi -i "$gpu_id" -lgc "$gpu_clocks" >/dev/null
+        fi
+        if [ "$mem_clocks" != "-" ]; then
+            nvidia-smi -i "$gpu_id" -lmc "$mem_clocks" >/dev/null
+        fi
+        ;;
+    reset)
+        [ $# -eq 2 ] || usage
+        nvidia-smi -i "$gpu_id" -rgc >/dev/null 2>&1 || true
+        nvidia-smi -i "$gpu_id" -rmc >/dev/null 2>&1 || true
+        ;;
+    *)
+        usage
+        ;;
+esac

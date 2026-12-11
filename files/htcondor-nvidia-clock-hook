@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# HTCondor starter hook (HTLLAMA_HOOK_PREPARE_JOB / HTLLAMA_HOOK_JOB_EXIT).
+# Reads the job ClassAd from stdin and locks/resets NVIDIA GPU/memory clocks
+# for the assigned GPU(s) when HtllamaGpuClocks or HtllamaMemClocks is set.
+
+mode="${1:-}"
+if [ -z "$mode" ]; then
+    case "$(basename "$0")" in
+        *prepare*) mode="prepare" ;;
+        *exit*) mode="exit" ;;
+    esac
+fi
+[ "$mode" = "prepare" ] || [ "$mode" = "exit" ] || exit 0
+
+job_ad=$(cat || true)
+
+extract_attr() {
+    local attr="$1"
+    printf '%s\n' "$job_ad" | sed -n "s/^[[:space:]]*${attr}[[:space:]]*=[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" | head -n 1
+}
+
+gpu_clocks=$(extract_attr "HtllamaGpuClocks")
+mem_clocks=$(extract_attr "HtllamaMemClocks")
+
+if [ -z "$gpu_clocks" ] && [ -z "$mem_clocks" ]; then
+    exit 0
+fi
+
+assigned_gpus="${_CONDOR_AssignedGPUs:-}"
+if [ -z "$assigned_gpus" ]; then
+    assigned_gpus=$(extract_attr "AssignedGPUs")
+fi
+[ -n "$assigned_gpus" ] || exit 0
+[ -n "${_CONDOR_MACHINE_AD:-}" ] && [ -r "${_CONDOR_MACHINE_AD}" ] || exit 0
+
+HELPER="/usr/local/libexec/htcondor-nvidia-clock"
+if [ "$(id -u)" -eq 0 ]; then
+    CMD_PREFIX=("$HELPER")
+else
+    CMD_PREFIX=(sudo -n "$HELPER")
+fi
+
+IFS=',' read -ra gpu_list <<< "$assigned_gpus"
+for raw_id in "${gpu_list[@]}"; do
+    gid="${raw_id#"${raw_id%%[![:space:]]*}"}"
+    gid="${gid%"${gid##*[![:space:]]}"}"
+    [ -n "$gid" ] || continue
+
+    ad_key="GPUs_${gid//-/_}"
+    gpu_ad=$(grep -E "^${ad_key}[[:space:]]*=" "${_CONDOR_MACHINE_AD}" | head -n 1 || true)
+    [[ "$gpu_ad" == *"NvidiaDriver"* || "$gpu_ad" == *"Capability"* ]] || continue
+    [[ "$gpu_ad" == *"Rocm"* || "$gpu_ad" == *"AmdDriverVersion"* ]] && continue
+
+    target_id=""
+    dev_uuid=$(sed -n 's/.*DeviceUuid[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' <<< "$gpu_ad" | head -n 1)
+    if [ -n "$dev_uuid" ]; then
+        target_id="GPU-${dev_uuid}"
+    else
+        pci_bdf=$(sed -n 's/.*DevicePciBusId[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' <<< "$gpu_ad" | head -n 1)
+        if [ -n "$pci_bdf" ]; then
+            target_id="$pci_bdf"
+        fi
+    fi
+    [ -n "$target_id" ] || continue
+
+    if [ "$mode" = "prepare" ]; then
+        "${CMD_PREFIX[@]}" lock "$target_id" "${gpu_clocks:--}" "${mem_clocks:--}"
+    else
+        "${CMD_PREFIX[@]}" reset "$target_id" || true
+    fi
+done
