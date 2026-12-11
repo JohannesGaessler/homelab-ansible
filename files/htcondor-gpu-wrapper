@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# HTCondor USER_JOB_WRAPPER: translate assigned AMD ROCm GPUs (GPU<N>)
+# into 0-based HIP_VISIBLE_DEVICES / ROCR_VISIBLE_DEVICES using KFD topology
+# and DevicePciBusId from $_CONDOR_MACHINE_AD.
+
+if [ -n "${_CONDOR_AssignedGPUs:-}" ] && [ -n "${_CONDOR_MACHINE_AD:-}" ] && [ -r "${_CONDOR_MACHINE_AD}" ]; then
+    rocm_indices=()
+    has_rocm=false
+
+    IFS=',' read -ra assigned_list <<< "${_CONDOR_AssignedGPUs}"
+    for gpu_id in "${assigned_list[@]}"; do
+        gpu_id="${gpu_id#"${gpu_id%%[![:space:]]*}"}"
+        gpu_id="${gpu_id%"${gpu_id##*[![:space:]]}"}"
+        if [[ "$gpu_id" =~ ^GPU[0-9]+$ ]]; then
+            has_rocm=true
+            pci_bdf=$(sed -n "s/.*GPUs_${gpu_id}[[:space:]]*=.*DevicePciBusId[[:space:]]*=[[:space:]]*\"\([^\"]*\)\".*/\1/p" "${_CONDOR_MACHINE_AD}" | head -n 1)
+            if [[ "$pci_bdf" =~ ^[0-9a-fA-F]+:([0-9a-fA-F]{2}):([0-9a-fA-F]{2})\.([0-9a-fA-F]+)$ ]]; then
+                bus=$((16#${BASH_REMATCH[1]}))
+                dev=$((16#${BASH_REMATCH[2]}))
+                func=$((16#${BASH_REMATCH[3]}))
+                target_loc=$(( (bus << 8) | (dev << 3) | func ))
+
+                idx=0
+                for prop_file in $(ls -v /sys/class/kfd/kfd/topology/nodes/*/properties 2>/dev/null); do
+                    simd=$(awk '$1 == "simd_count" { print $2 }' "$prop_file")
+                    if [ "${simd:-0}" -gt 0 ] 2>/dev/null; then
+                        loc=$(awk '$1 == "location_id" { print $2 }' "$prop_file")
+                        if [ "$loc" = "$target_loc" ]; then
+                            rocm_indices+=("$idx")
+                            break
+                        fi
+                        idx=$((idx + 1))
+                    fi
+                done
+            fi
+        fi
+    done
+
+    if [ "$has_rocm" = true ]; then
+        unset HIP_VISIBLE_DEVICES GPU_DEVICE_ORDINAL CUDA_VISIBLE_DEVICES NVIDIA_VISIBLE_DEVICES
+        if [ "${#rocm_indices[@]}" -gt 0 ]; then
+            IFS=','
+            export ROCR_VISIBLE_DEVICES="${rocm_indices[*]}"
+            unset IFS
+        fi
+    fi
+fi
+
+exec "$@"

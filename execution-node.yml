@@ -137,16 +137,16 @@
         update_cache: true
         cache_valid_time: 3600
 
-    - name: Check if Docker is configured with NVIDIA runtime
+    - name: Check if Docker is configured with NVIDIA default runtime
       ansible.builtin.command:
-        cmd: grep -q '"nvidia"' /etc/docker/daemon.json
+        cmd: 'grep -q ''"default-runtime": "nvidia"'' /etc/docker/daemon.json'
       register: docker_nvidia_runtime
       failed_when: false
       changed_when: false
 
     - name: Configure Docker daemon for NVIDIA runtime
       ansible.builtin.command:
-        cmd: nvidia-ctk runtime configure --runtime=docker
+        cmd: nvidia-ctk runtime configure --runtime=docker --set-as-default
       when: docker_nvidia_runtime.rc != 0
       notify: Restart docker
 
@@ -243,6 +243,22 @@
         state: started
 
     # --- HTCondor configuration ---
+    - name: Ensure /usr/local/libexec directory exists
+      ansible.builtin.file:
+        path: /usr/local/libexec
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Deploy HTCondor GPU job wrapper for ROCm visibility
+      ansible.builtin.copy:
+        src: files/htcondor-gpu-wrapper
+        dest: /usr/local/libexec/htcondor-gpu-wrapper
+        owner: root
+        group: root
+        mode: "0755"
+
     - name: Deploy HTCondor execution and submission configuration
       ansible.builtin.copy:
         src: files/10-roles.conf
