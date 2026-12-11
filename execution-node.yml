@@ -147,7 +147,17 @@
     - name: Configure Docker daemon for NVIDIA runtime
       ansible.builtin.command:
         cmd: nvidia-ctk runtime configure --runtime=docker --set-as-default
-      when: docker_nvidia_runtime.rc != 0
+      when:
+        - nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | list | length > 0
+        - docker_nvidia_runtime.rc != 0
+      notify: Restart docker
+
+    - name: Remove NVIDIA default runtime on hosts without NVIDIA GPUs
+      ansible.builtin.command:
+        cmd: python3 -c 'import json; p="/etc/docker/daemon.json"; d=json.load(open(p)); d.pop("default-runtime", None); json.dump(d, open(p, "w"), indent=4)'
+      when:
+        - nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | list | length == 0
+        - docker_nvidia_runtime.rc == 0
       notify: Restart docker
 
     - name: Ensure docker service is enabled and running
@@ -266,6 +276,44 @@
         owner: root
         group: root
         mode: "0644"
+      notify: Restart condor
+
+    - name: Check if AMD KFD device exists
+      ansible.builtin.stat:
+        path: /dev/kfd
+      register: amd_kfd_device
+
+    - name: Look up video and render GIDs on host
+      ansible.builtin.getent:
+        database: group
+        key: "{{ item }}"
+      loop:
+        - video
+        - render
+      register: gpu_group_entries
+      when: amd_kfd_device.stat.exists
+
+    - name: Deploy HTCondor Docker wrapper for AMD-only hosts
+      ansible.builtin.copy:
+        src: files/htcondor-docker-wrapper
+        dest: /usr/local/libexec/htcondor-docker-wrapper
+        owner: root
+        group: root
+        mode: "0755"
+      when: amd_kfd_device.stat.exists
+
+    - name: Configure HTCondor Docker arguments for AMD ROCm GPUs
+      ansible.builtin.copy:
+        dest: /etc/condor/config.d/20-rocm-docker.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          DOCKER_EXTRA_ARGUMENTS = --device=/dev/kfd --device=/dev/dri --group-add={{ gpu_group_entries.results[0].ansible_facts.getent_group.video[1] }} --group-add={{ gpu_group_entries.results[1].ansible_facts.getent_group.render[1] }}
+          {% if nvidia_recommended_driver.stdout_lines | select('match', '^nvidia-driver-') | list | length == 0 %}
+          DOCKER = /usr/local/libexec/htcondor-docker-wrapper
+          {% endif %}
+      when: amd_kfd_device.stat.exists
       notify: Restart condor
 
     - name: Ensure condor service is enabled and running

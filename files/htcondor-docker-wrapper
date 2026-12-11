@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# HTCondor DOCKER wrapper: strip /dev/nvidia* --device flags on hosts without /dev/nvidiactl
+# (HTCondor 26.0 unconditionally passes --device /dev/nvidiactl for Docker GPU jobs).
+
+if [ ! -e /dev/nvidiactl ]; then
+    args=()
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --device)
+                if [ $# -ge 2 ] && [[ "$2" == /dev/nvidia* ]]; then
+                    shift 2
+                    continue
+                fi
+                ;;
+            --device=/dev/nvidia*)
+                shift
+                continue
+                ;;
+        esac
+        args+=("$1")
+        shift
+    done
+    exec /usr/bin/docker "${args[@]}"
+fi
+
+exec /usr/bin/docker "$@"
