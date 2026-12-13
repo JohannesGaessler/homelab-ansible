@@ -76,3 +76,34 @@ ansible-playbook execution-node.yml
    condor_status
    condor_q
    ```
+
+## 5. Opt-In Job Preemption (`+Preemptable`)
+
+Execution nodes advertise the `Preemptable` job ClassAd attribute (`STARTD_JOB_ATTRS` in `files/10-roles.conf`) and allow a 60-second graceful retirement window (`MaxJobRetirementTime = 60`, `KILL = $(ActivityTimer) > 60`).
+
+### Central Manager Setup (`johannes-a2sdi`)
+
+On the Central Manager, enable negotiator preemption for `Preemptable` jobs (for example in `/etc/condor/config.d/20-preemption.conf`):
+
+```ini
+NEGOTIATOR_CONSIDER_PREEMPTION = True
+PREEMPTION_REQUIREMENTS = (MY.Preemptable =?= True) && (TARGET.Preemptable =!= True)
+```
+
+Apply the change on the Central Manager:
+
+```bash
+sudo condor_reconfig
+```
+
+This allows any normal job (`Preemptable` unset or `false`) to preempt a running job marked `Preemptable = true`, while preventing two preemptable jobs from preempting each other.
+
+### Usage in Submit Files
+
+To mark a long-running job as safe to preempt, add `+Preemptable = true` to its submit description:
+
+```ini
++Preemptable = true
+```
+
+When preempted, the job receives `SIGTERM` and has up to 60 seconds to exit cleanly before `SIGKILL`. Unless the job implements checkpointing, it returns to `Idle` and restarts from the beginning when rescheduled.
