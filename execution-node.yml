@@ -372,6 +372,17 @@
           KbdInteractiveAuthentication no
       notify: Restart ssh
 
+    # --- Wake-on-LAN ---
+    - name: Enable Wake-on-LAN on wired network interfaces via udev
+      ansible.builtin.copy:
+        dest: /etc/udev/rules.d/81-wol.rules
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          ACTION=="add", SUBSYSTEM=="net", ENV{DEVTYPE}!="wlan|bridge|bond|vlan", ATTR{type}=="1", TEST=="device/power/wakeup", RUN+="/usr/sbin/ethtool -s $name wol g"
+      notify: Apply Wake-on-LAN to wired interfaces
+
   handlers:
     - name: Restart systemd-resolved
       ansible.builtin.systemd:
@@ -401,3 +412,16 @@
     - name: Update initramfs
       ansible.builtin.command:
         cmd: update-initramfs -u
+
+    - name: Apply Wake-on-LAN to wired interfaces
+      ansible.builtin.shell: |
+        udevadm control --reload-rules
+        for dev in /sys/class/net/*; do
+          iface=$(basename "$dev")
+          [ -e "$dev/device/power/wakeup" ] || continue
+          [ "$(cat "$dev/type")" = "1" ] || continue
+          [ ! -e "$dev/wireless" ] || continue
+          ethtool -s "$iface" wol g || true
+        done
+      args:
+        executable: /bin/bash

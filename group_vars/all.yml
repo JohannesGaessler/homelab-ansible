@@ -49,6 +49,7 @@ homelab_packages:
   - condor
   - cuda-toolkit-13-1
   - docker.io
+  - ethtool
   - eza
   - fd-find
   - gh
