@@ -346,6 +346,28 @@
       when: amd_kfd_device.stat.exists
       notify: Restart condor
 
+    - name: Deploy HTCondor SSH session check and hibernation plugin scripts
+      ansible.builtin.copy:
+        src: "files/{{ item }}"
+        dest: "/usr/local/libexec/{{ item }}"
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - htcondor-ssh-users
+        - htcondor-hibernate-plugin
+      when: inventory_hostname in (groups['power_managed'] | default([]))
+
+    - name: Deploy HTCondor hibernation configuration on power-managed nodes
+      ansible.builtin.copy:
+        src: files/30-hibernation.conf
+        dest: /etc/condor/config.d/30-hibernation.conf
+        owner: root
+        group: root
+        mode: "0644"
+      when: inventory_hostname in (groups['power_managed'] | default([]))
+      notify: Restart condor
+
     - name: Ensure condor service is enabled and running
       ansible.builtin.systemd:
         name: condor

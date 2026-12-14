@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+is_set=false
+for arg in "$@"; do
+    if [[ "$arg" == "set" ]]; then
+        is_set=true
+        break
+    fi
+done
+
+if ! $is_set; then
+    exec /usr/libexec/condor/condor_power_state "$@"
+fi
+
+# Trigger poweroff asynchronously via systemd, then hard-kill condor_master and
+# condor_startd so neither can send an online update or invalidate the Offline ad.
+if [[ " $* " == *" S5 "* || " $* " == *" SHUTDOWN "* ]]; then
+    /bin/systemctl poweroff --no-block
+else
+    nohup /usr/libexec/condor/condor_power_state "$@" >/dev/null 2>&1 &
+fi
+pkill -KILL -x condor_master || true
+pkill -KILL -x condor_startd || true

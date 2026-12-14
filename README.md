@@ -102,3 +102,10 @@ To mark a long-running job as safe to preempt, add `+Preemptable = true` to its 
 ```
 
 When preempted, the job receives `SIGTERM` and has up to 60 seconds to exit cleanly before `SIGKILL`. Unless the job implements checkpointing, it returns to `Idle` and restarts from the beginning when rescheduled.
+
+## 6. Automated Node Power Management (`johannes-b450gpcac`, `johannes-x10sra`)
+
+Nodes in `[power_managed]` (`inventory.ini`) automatically power off (`S5`) when idle and wake via Wake-on-LAN (`81-wol.rules` in `execution-node.yml`) when matching jobs are queued:
+
+- **Central Manager (`files/04-power-management.config`):** enables `OFFLINE_LOG` in `condor_collector` to retain offline machine ClassAds and runs `condor_rooster` (`ROOSTER_INTERVAL = 30`, `condor_power -d -i`), allowing wakeups only from `09:00` to `24:00` (`int(formatTime(CurrentTime, "%H")) >= 9`).
+- **Execution Nodes (`files/30-hibernation.conf`, `files/htcondor-ssh-users`):** checks every 60s, prevents new Condor jobs between `00:00` and `09:00`, and triggers `S5` shutdown if no SSH users are connected (`SshUsers =?= 0`) and no Condor jobs are running (`NumDynamicSlots =?= 0`)—either immediately during `00:00`–`09:00` or after 30 minutes (`1800`s) of idle time during `09:00`–`24:00`.

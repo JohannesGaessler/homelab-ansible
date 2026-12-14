@@ -31,6 +31,15 @@
         - 03-preemption.config
       notify: Reconfig condor
 
+    - name: Deploy central manager power management configuration
+      ansible.builtin.copy:
+        src: files/04-power-management.config
+        dest: /etc/condor/config.d/04-power-management.config
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart condor
+
     - name: Ensure condor service is enabled and running
       ansible.builtin.systemd:
         name: condor
