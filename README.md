@@ -54,8 +54,9 @@ On the machine running Ansible:
 ```bash
 cd ~/ansible
 ansible-playbook execution-node.yml
+sudo ansible-playbook central-manager.yml
 ```
-*(If `localadmin` does not have passwordless `sudo`, add `-K` / `--ask-become-pass`.)*
+*(If `localadmin` does not have passwordless `sudo`, add `-K` / `--ask-become-pass` for `execution-node.yml`. On Ubuntu 26.04, `sudo-rs` breaks `ansible-playbook -K` locally, so run `central-manager.yml` with `sudo ansible-playbook`.)*
 
 > **Note:** After the playbook runs, SSH password authentication is disabled via `/etc/ssh/sshd_config.d/10-disable-password-auth.conf`.
 
@@ -83,17 +84,11 @@ Execution nodes advertise the `Preemptable` job ClassAd attribute (`STARTD_JOB_A
 
 ### Central Manager Setup (`johannes-a2sdi`)
 
-On the Central Manager, enable negotiator preemption for `Preemptable` jobs (for example in `/etc/condor/config.d/20-preemption.conf`):
+Managed by `central-manager.yml` via `files/03-preemption.config` (deployed to `/etc/condor/config.d/03-preemption.config` and applied with `condor_reconfig`):
 
 ```ini
 NEGOTIATOR_CONSIDER_PREEMPTION = True
 PREEMPTION_REQUIREMENTS = (MY.Preemptable =?= True) && (TARGET.Preemptable =!= True)
-```
-
-Apply the change on the Central Manager:
-
-```bash
-sudo condor_reconfig
 ```
 
 This allows any normal job (`Preemptable` unset or `false`) to preempt a running job marked `Preemptable = true`, while preventing two preemptable jobs from preempting each other.
